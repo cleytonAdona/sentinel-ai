@@ -1,4 +1,9 @@
 
+import pytest
+
+from openai import OpenAIError
+from sentinel.models import SecurityAnalysis
+from sentinel.llm import LLMAnalysisError
 from unittest.mock import Mock
 
 from sentinel.llm import LLMEngine
@@ -62,5 +67,87 @@ def test_llm_engine_disables_response_storage():
     engine.analyze_demo()
 
     arguments = client.responses.create.call_args.kwargs
+
+    assert arguments["store"] is False
+
+def create_mock_analysis():
+    return SecurityAnalysis(
+        title="Hardcoded password",
+        severity="HIGH",
+        confidence="MEDIUM",
+        explanation="A password is stored in source code.",
+        impact="Credentials may be exposed.",
+        recommendation="Use environment variables.",
+        secure_code_example='os.getenv("PASSWORD")',
+    )
+
+
+def test_llm_returns_structured_analysis():
+    client = Mock()
+
+    client.responses.parse.return_value.output_parsed = (
+        create_mock_analysis()
+    )
+
+    engine = LLMEngine(client=client, model="test-model")
+
+    result = engine.analyze_structured_demo()
+
+    assert isinstance(result, SecurityAnalysis)
+    assert result.severity == "HIGH"
+
+
+def test_llm_uses_pydantic_schema():
+    client = Mock()
+
+    client.responses.parse.return_value.output_parsed = (
+        create_mock_analysis()
+    )
+
+    engine = LLMEngine(client=client, model="test-model")
+
+    engine.analyze_structured_demo()
+
+    arguments = client.responses.parse.call_args.kwargs
+
+    assert arguments["text_format"] is SecurityAnalysis
+
+
+def test_llm_handles_missing_structured_output():
+    client = Mock()
+
+    client.responses.parse.return_value.output_parsed = None
+
+    engine = LLMEngine(client=client, model="test-model")
+
+    with pytest.raises(LLMAnalysisError):
+        engine.analyze_structured_demo()
+
+
+def test_llm_handles_provider_error():
+    client = Mock()
+
+    client.responses.parse.side_effect = OpenAIError(
+        "Provider unavailable"
+    )
+
+    engine = LLMEngine(client=client, model="test-model")
+
+    with pytest.raises(LLMAnalysisError):
+        engine.analyze_structured_demo()
+
+
+def test_structured_analysis_disables_storage():
+    client = Mock()
+
+    client.responses.parse.return_value.output_parsed = (
+        create_mock_analysis()
+    )
+
+    engine = LLMEngine(client=client, model="test-model")
+
+    engine.analyze_structured_demo()
+
+    arguments = client.responses.parse.call_args.kwargs
 
     assert arguments["store"] is False
