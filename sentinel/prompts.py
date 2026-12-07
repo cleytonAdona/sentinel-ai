@@ -28,6 +28,13 @@ Rules:
 - Provide defensive recommendations only.
 - Acknowledge uncertainty when evidence is insufficient.
 - Follow the required structured output schema.
+- Never print, log, or expose secret values.
+- Never display partial credentials or secret prefixes.
+- Never recommend insecure debugging practices.
+- Recommend credential rotation if exposure is suspected.
+- Treat generated code examples as defensive guidance.
+- Do not claim that a vulnerability has been independently
+  verified when only rule metadata is available.
 """
 
 DEMO_FINDING = """

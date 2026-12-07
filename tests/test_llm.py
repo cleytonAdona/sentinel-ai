@@ -151,3 +151,59 @@ def test_structured_analysis_disables_storage():
     arguments = client.responses.parse.call_args.kwargs
 
     assert arguments["store"] is False
+
+def test_llm_sends_only_safe_metadata():
+
+    client = Mock()
+
+    client.responses.parse.return_value.output_parsed = (
+        create_mock_analysis()
+    )
+
+    engine = LLMEngine(
+        client=client,
+        model="test-model",
+    )
+
+    finding = {
+        "rule_id": "S001",
+        "code": 'PASSWORD = "private_value"',
+        "variable": "PASSWORD",
+        "file": "/private/app.py",
+    }
+
+    engine.analyze_finding(finding)
+
+    arguments = client.responses.parse.call_args.kwargs
+
+    payload = arguments["input"]
+
+    assert "S001" in payload
+    assert "private_value" not in payload
+    assert "PASSWORD" not in payload
+    assert "/private/app.py" not in payload 
+
+def test_llm_applies_output_guardrails():
+
+    client = Mock()
+
+    analysis = create_mock_analysis()
+
+    analysis.secure_code_example = "print(api_key)"
+
+    client.responses.parse.return_value.output_parsed = (
+        analysis
+    )
+
+    engine = LLMEngine(
+        client=client,
+        model="test-model",
+    )
+
+    result = engine.analyze_finding({
+        "rule_id": "S001"
+    })
+
+    assert "print(api_key)" not in result.secure_code_example
+
+    assert "os.getenv" in result.secure_code_example
