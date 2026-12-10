@@ -2,6 +2,7 @@ import sys
 import json
 
 from sentinel.engine import HybridAnalysisEngine
+from sentinel.rules import RULES
 
 
 def show_help():
@@ -65,10 +66,12 @@ def print_findings(findings: list[dict]):
 
     for finding in findings:
 
+        rule = RULES[finding["rule_id"]]
+
         print(
             f"[{finding['rule_id']}] "
             f"{finding['file']}:{finding['line']} - "
-            f"Hardcoded secret: {finding['variable']}"
+            f"{rule.title}: {finding['variable']}"
         )
 
         print(f"  Severity: {finding['severity']}")

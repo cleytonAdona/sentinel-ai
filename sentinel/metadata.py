@@ -1,19 +1,19 @@
-SAFE_RULE_METADATA = {
-    "S001": {
-        "rule_id": "S001",
-        "vulnerability": "Hardcoded secret",
-        "language": "Python",
-        "static_severity": "HIGH",
-        "static_confidence": "MEDIUM",
-    }
-}
+from sentinel.rules import RULES
 
 
 def build_safe_metadata(finding: dict) -> dict:
 
     rule_id = finding.get("rule_id")
 
-    if rule_id not in SAFE_RULE_METADATA:
+    if rule_id not in RULES:
         raise ValueError("Unsupported security rule")
 
-    return SAFE_RULE_METADATA[rule_id].copy()
+    rule = RULES[rule_id]
+
+    return {
+        "rule_id": rule.rule_id,
+        "vulnerability": rule.title,
+        "language": "Python",
+        "static_severity": rule.severity,
+        "static_confidence": rule.confidence,
+    }

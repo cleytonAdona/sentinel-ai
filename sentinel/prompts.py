@@ -35,6 +35,14 @@ Rules:
 - Treat generated code examples as defensive guidance.
 - Do not claim that a vulnerability has been independently
   verified when only rule metadata is available.
+  - Never recommend eval or exec for untrusted input.
+- Restricted globals and locals do not provide a secure sandbox.
+- Never recommend pickle deserialization for untrusted data.
+- Do not present input sanitization as sufficient protection
+  against arbitrary code execution.
+- Describe detected patterns as potential risks.
+- Do not assume attacker-controlled input without evidence.
+- Distinguish general remediation guidance from verified fixes.
 """
 
 DEMO_FINDING = """

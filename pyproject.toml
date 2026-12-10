@@ -5,12 +5,15 @@ description = "AI-powered security analysis and vulnerability validation platfor
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.165.2",
     "openai>=3.62.0",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
+    "uvicorn>=0.56.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pytest>=9.1.1",
 ]
